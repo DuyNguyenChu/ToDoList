@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using BE.DTOs.Authen;
+using BE.Helpers;
 using BE.Models;
 using BE.repositories.Authen;
 using BCrypt.Net;
@@ -14,8 +15,6 @@ namespace BE.Services.AuthenService
 {
     public class AuthenService : IAuthenService
     {
-        private const string PlainTextPasswordPrefix = "ToiDaQuenMatKhauHayDungText\"";
-
         private readonly IAuthenRepository _authenRepository;
         private readonly IConfiguration _configuration;
 
@@ -33,7 +32,7 @@ namespace BE.Services.AuthenService
                 throw new Exception("Thông tin xác thực không hợp lệ");
             }
 
-            if (!VerifyLoginPassword(loginDto.Password, user.UserPassword))
+            if (!PasswordVerificationHelper.Verify(loginDto.Password, user.UserPassword))
             {
                 throw new Exception("Thông tin xác thực không hợp lệ");
             }
@@ -58,26 +57,6 @@ namespace BE.Services.AuthenService
             var token = GenerateJwtAccessToken(user);
             var role = user.Roles?.RolesName ?? "User";
             return (token, role, user.UserName, user.UserId);
-        }
-
-        private static bool VerifyLoginPassword(string? inputPassword, string storedPassword)
-        {
-            if (string.IsNullOrEmpty(inputPassword))
-            {
-                return false;
-            }
-
-            if (inputPassword.StartsWith(PlainTextPasswordPrefix, StringComparison.Ordinal) &&
-                inputPassword.EndsWith("\"", StringComparison.Ordinal) &&
-                inputPassword.Length > PlainTextPasswordPrefix.Length)
-            {
-                var plainTextPassword = inputPassword.Substring(
-                    PlainTextPasswordPrefix.Length,
-                    inputPassword.Length - PlainTextPasswordPrefix.Length - 1);
-                return string.Equals(plainTextPassword, storedPassword, StringComparison.Ordinal);
-            }
-
-            return BCrypt.Net.BCrypt.Verify(inputPassword, storedPassword);
         }
 
         public async Task<bool> RegisterAsync(RegisterDto registerDto)

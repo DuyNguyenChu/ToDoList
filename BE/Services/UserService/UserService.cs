@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using BE.DTOs.UserDto;
+using BE.Helpers;
 using BE.Mappers;
 using BE.repositories.UserRepo;
 
@@ -90,7 +91,7 @@ namespace BE.Services.UserService
                 return (false, "Mật khẩu mới phải có ít nhất 6 ký tự.");
             }
 
-            if (!BCrypt.Net.BCrypt.Verify(dto.OldPassword, existing.UserPassword))
+            if (!PasswordVerificationHelper.Verify(dto.OldPassword, existing.UserPassword))
             {
                 return (false, "Mật khẩu cũ không chính xác.");
             }
